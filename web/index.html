@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="TruckFastapp • Marketplace e leilões de peças de caminhão.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFC107">
+
+  <!-- Performance hints -->
+  <meta http-equiv="x-dns-prefetch-control" content="on">
+  <link rel="preconnect" href="https://assets.pagseguro.com.br" crossorigin>
+  <link rel="dns-prefetch" href="//assets.pagseguro.com.br">
+
+  <!-- Preload Flutter bundle early (HTTP/2 friendly) -->
+  <link rel="preload" href="main.dart.js" as="script">
+  <!-- When built with `flutter build web --wasm`, Flutter outputs main.dart.wasm -->
+  <link rel="preload" href="main.dart.wasm" as="fetch" type="application/wasm" crossorigin>
+
+  <!-- Canonical & Robots -->
+  <link rel="canonical" href="https://www.truckfast.com.br/">
+  <meta name="robots" content="index, follow">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TruckFastapp">
+  <meta property="og:title" content="TruckFastapp • Peças e Leilões">
+  <meta property="og:description" content="Catálogo e leilões de peças de caminhão, rápido e moderno.">
+  <meta property="og:url" content="https://www.truckfast.com.br/">
+  <meta property="og:image" content="https://www.truckfast.com.br/icons/Icon-512.png">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TruckFastapp • Peças e Leilões">
+  <meta name="twitter:description" content="Catálogo e leilões de peças de caminhão, rápido e moderno.">
+  <meta name="twitter:image" content="https://www.truckfast.com.br/icons/Icon-512.png">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="TruckFastapp">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>TruckFastapp</title>
+  <link rel="manifest" href="manifest.json">
+  <!--
+    App Check (Web) – debug token
+    Se você for usar App Check em desenvolvimento, habilite manualmente o debug token:
+    1) Temporariamente defina:
+       <script>self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;</script>
+    2) Copie o token exibido no console e cadastre em
+       Firebase Console > App Check > Manage debug tokens.
+    3) Em produção, forneça uma site key via --dart-define e remova o debug token.
+  -->
+</head>
+<body>
+  <!-- PagBank/PagSeguro Checkout SDK (required for PagSeguro.encryptCard on Web) -->
+  <script defer src="https://assets.pagseguro.com.br/checkout-sdk-js/rc/dist/browser/pagseguro.min.js"></script>
+
+  <!--
+    IMPORTANT:
+    We intentionally disable Flutter's PWA Service Worker.
+    Reason: once installed, the SW can treat '/support' as a navigation request and
+    serve the cached '/index.html' (app shell), overriding Firebase Hosting rewrites
+    for our static support/privacy pages.
+
+    This ensures:
+    - https://www.truckfast.com.br/support always shows support.html
+    - https://www.truckfast.com.br/privacy always shows privacy.html
+  -->
+  <script>
+    // Keep Firebase Hosting rewrites working for /support and /privacy by preventing
+    // Flutter's PWA Service Worker from being registered (and cleaning up any previous
+    // registrations / caches).
+    (function () {
+      if (!('serviceWorker' in navigator)) return;
+
+      try {
+        // Prevent any new registrations for this page load.
+        var originalRegister = navigator.serviceWorker.register;
+        navigator.serviceWorker.register = function () {
+          console.info('[PWA] Service worker registration disabled for TruckFast web.');
+          return Promise.resolve();
+        };
+
+        // Best-effort cleanup of previous registrations + caches.
+        navigator.serviceWorker.getRegistrations()
+          .then(function (regs) { return Promise.all(regs.map(function (r) { return r.unregister(); })); })
+          .catch(function () {});
+
+        if (window.caches && window.caches.keys) {
+          window.caches.keys()
+            .then(function (keys) { return Promise.all(keys.map(function (k) { return window.caches.delete(k); })); })
+            .catch(function () {});
+        }
+
+        // Restore original register after bootstrap has had a chance to run.
+        window.addEventListener('load', function () {
+          setTimeout(function () { navigator.serviceWorker.register = originalRegister; }, 0);
+        });
+      } catch (e) {
+        // If anything goes wrong, we don't want to block app startup.
+        console.warn('[PWA] Failed to disable service worker:', e);
+      }
+    })();
+  </script>
+
+  <!-- Standard Flutter web bootstrap (sets _flutter.buildConfig). -->
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

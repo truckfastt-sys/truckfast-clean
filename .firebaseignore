@@ -1,0 +1,25 @@
+# Ignore Firebase and build artifacts from deploys
+.firebase/
+.firebaserc
+
+# Node modules (never upload)
+node_modules/
+functions/node_modules/
+
+# Transpiled Functions output (rebuilds from TypeScript)
+functions/lib/
+
+# Flutter/Dart build artifacts
+build/
+.dart_tool/
+
+# Android/iOS build caches
+android/.gradle/
+android/app/build/
+ios/Pods/
+ios/build/
+
+# IDE/system files
+.DS_Store
+.idea/
+.vscode/

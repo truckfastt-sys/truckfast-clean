@@ -1,0 +1,28 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Allow users to manage their own part images
+    match /parts/{uid}/{fileId} {
+      allow write: if request.auth != null && request.auth.uid == uid;
+      // Download URLs include tokens and bypass rules; allow read for convenience
+      allow read: if true;
+    }
+
+    // Admin-only folder for exported client data
+    match /perfil/clientes_adm/{file} {
+      // Only admins can read. Admins are users with custom claim admin=true
+      // or the fallback explicit admin email.
+      allow read: if request.auth != null && (
+        request.auth.token.admin == true ||
+        request.auth.token.email == 'truckfastt@gmail.com'
+      );
+      // Writes are denied from client SDK. Cloud Functions (Admin SDK) bypass rules.
+      allow write: if false;
+    }
+
+    // Deny everything else by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

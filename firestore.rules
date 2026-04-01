@@ -1,0 +1,195 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() { return request.auth != null; }
+    function isAdmin() {
+      return isSignedIn() && (
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true ||
+        request.auth.token.email == 'truckfastt@gmail.com'
+      );
+    }
+
+    function isMe(userId) { return isSignedIn() && request.auth.uid == userId; }
+
+    function isClientOwnerResource() {
+      return isSignedIn() && (
+        resource.data.uid == request.auth.uid ||
+        resource.data.userId == request.auth.uid ||
+        resource.data.ownerUid == request.auth.uid
+      );
+    }
+    function isClientOwnerRequest() {
+      return isSignedIn() && (
+        request.resource.data.uid == request.auth.uid ||
+        request.resource.data.userId == request.auth.uid ||
+        request.resource.data.ownerUid == request.auth.uid
+      );
+    }
+
+    // Parts (public read; only admin writes)
+    match /parts/{partId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Users + payment methods + my_bids
+    match /users/{userId} {
+      // Privacy: a user can read their own profile; admin can read all.
+      allow read: if isMe(userId) || isAdmin();
+      allow create: if isMe(userId);
+      allow update: if isMe(userId) || isAdmin();
+      allow delete: if isAdmin();
+
+      match /payment_methods/{methodId} {
+        allow read, create, update, delete: if isMe(userId);
+      }
+      match /my_bids/{docId} {
+        allow read, create, update, delete: if isMe(userId);
+      }
+
+      // Per-user counters (used for local order number fallback)
+      match /counters/{counterId} {
+        allow read, write: if isMe(userId);
+      }
+    }
+
+    // Clients
+    match /clients/{clientId} {
+      allow read: if isAdmin() || isClientOwnerResource();
+      allow create: if isAdmin() || isClientOwnerRequest();
+      allow update: if isAdmin() || (isClientOwnerResource() && isClientOwnerRequest());
+      allow delete: if isAdmin();
+    }
+
+    // Orders
+    match /orders/{orderId} {
+      allow read: if isSignedIn() && (isAdmin() || resource.data.userId == request.auth.uid);
+      // Prevent users from creating orders on behalf of another user.
+      // Ensure the order is bound to request.auth.uid.
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    // Auctions
+    match /auctions/{auctionId} {
+      allow read: if true;
+      // Admin can fully manage; regular users can create auctions
+      allow create: if isSignedIn();
+      allow delete: if isAdmin();
+      // Users can update to place bids or admin can edit
+      allow update: if isSignedIn() && (
+        isAdmin() ||
+        (
+          // ---- Bid update policy for regular users ----
+          // The first bid is allowed to be EQUAL to the starting price.
+          // Subsequent bids must be STRICTLY greater.
+          // Note: this mirrors the app logic in AuctionRepository.placeBid().
+          // Be defensive: legacy docs might have missing fields or empty strings.
+          // Only these fields are allowed to change for regular users placing bids
+          request.resource.data.diff(resource.data).changedKeys().hasOnly([
+            'currentBid', 'bidCount', 'lastBidAt', 'updatedAt', 'participantIds', 'lastBidderId'
+          ]) &&
+          // Required existing fields must be numeric for safe comparisons
+          (resource.data.currentBid is number) &&
+          // Bid must increase and be multiple of 100
+          request.resource.data.currentBid is number &&
+          (
+            (
+              // isFirstBid:
+              // - bidCount missing OR not a number OR equals 0
+              // - AND lastBidderId missing/empty
+              (
+                (
+                  !('bidCount' in resource.data) ||
+                  !(resource.data.bidCount is number) ||
+                  resource.data.bidCount == 0
+                ) &&
+                !(
+                  ('lastBidderId' in resource.data) &&
+                  (resource.data.lastBidderId is string) &&
+                  (resource.data.lastBidderId.size() > 0)
+                )
+              )
+              && request.resource.data.currentBid >= resource.data.currentBid
+            ) ||
+            (
+              // not first bid
+              !(
+                (
+                  !('bidCount' in resource.data) ||
+                  !(resource.data.bidCount is number) ||
+                  resource.data.bidCount == 0
+                ) &&
+                !(
+                  ('lastBidderId' in resource.data) &&
+                  (resource.data.lastBidderId is string) &&
+                  (resource.data.lastBidderId.size() > 0)
+                )
+              )
+              && request.resource.data.currentBid > resource.data.currentBid
+            )
+          ) &&
+          request.resource.data.currentBid % 100 == 0 &&
+          // endTime must not have passed.
+          // Be tolerant with legacy docs where endTime might be missing or stored as string/number.
+          // (Those can't be compared to request.time in rules, which would otherwise deny bids
+          // for non-admin users while admins still bypass the check.)
+          (
+            !('endTime' in resource.data) ||
+            !(resource.data.endTime is timestamp) ||
+            resource.data.endTime > request.time
+          ) &&
+          // Tie update to the authenticated user
+          request.resource.data.lastBidderId == request.auth.uid &&
+          // participantIds must include the current uid (append-only semantics are enforced by the client transaction)
+          (
+            !('participantIds' in request.resource.data) ||
+            (
+              request.resource.data.participantIds is list &&
+              request.resource.data.participantIds.hasAny([request.auth.uid])
+            )
+          )
+        )
+      );
+
+      // Bids subcollection: append-only
+      match /bids/{bidId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn() &&
+          request.resource.data.keys().hasOnly(['bidderId','value','previousLeaderId','createdAt']) &&
+          request.resource.data.bidderId == request.auth.uid &&
+          request.resource.data.value is number &&
+          request.resource.data.value % 100 == 0;
+        allow update, delete: if false;
+      }
+    }
+
+    // Notifications feed
+    match /notifications/{notificationId} {
+      // Read allowed for signed-in users. App should still filter by audience.
+      allow read: if isSignedIn();
+
+      // Only admins can create global/admin broadcasts.
+      // Users may create user-scoped notifications for themselves.
+      allow create: if isSignedIn() && (
+        isAdmin() ||
+        (
+          request.resource.data.audience == 'user' &&
+          request.resource.data.userId == request.auth.uid
+        )
+      );
+
+      // Users can only update/delete notifications addressed to themselves.
+      allow update, delete: if isSignedIn() && (
+        isAdmin() ||
+        (resource.data.audience == 'user' && resource.data.userId == request.auth.uid)
+      );
+    }
+    
+    // Discount codes
+    match /discount_codes/{codeId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}

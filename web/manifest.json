@@ -1,0 +1,70 @@
+{
+    "name": "TruckFastapp",
+    "short_name": "TruckFastapp",
+    "id": "/",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#0F0F10",
+    "theme_color": "#FFC107",
+    "description": "TruckFastapp • Marketplace e leilões de peças de caminhão.",
+    "orientation": "portrait-primary",
+    "categories": ["shopping", "business"],
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ],
+    "shortcuts": [
+        {
+            "name": "Marketplace",
+            "short_name": "Mercado",
+            "url": "/marketplace",
+            "icons": [{
+                "src": "icons/Icon-192.png",
+                "sizes": "192x192",
+                "type": "image/png"
+            }]
+        },
+        {
+            "name": "Leilões",
+            "short_name": "Leilões",
+            "url": "/auctions",
+            "icons": [{
+                "src": "icons/Icon-192.png",
+                "sizes": "192x192",
+                "type": "image/png"
+            }]
+        },
+        {
+            "name": "Carrinho",
+            "short_name": "Carrinho",
+            "url": "/cart",
+            "icons": [{
+                "src": "icons/Icon-192.png",
+                "sizes": "192x192",
+                "type": "image/png"
+            }]
+        }
+    ]
+}

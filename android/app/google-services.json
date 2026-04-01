@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "791916231019",
+    "project_id": "truckfastapp",
+    "storage_bucket": "truckfastapp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:791916231019:android:5890e72f1dbc6dd775b42e",
+        "android_client_info": {
+          "package_name": "com.truckfast.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "791916231019-hblkc584jsj8pktotgdr1rgebcnl7huj.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCYr12ZR2RLPbUg5GIICRO9mRhd-C2n3Dw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "791916231019-hblkc584jsj8pktotgdr1rgebcnl7huj.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "791916231019-o3c9j2b3mal17bc3mhi27e2ae657n374.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.truckfast.app"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

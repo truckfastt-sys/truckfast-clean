@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Suporte — TruckFastapp</title>
+    <meta name="robots" content="index, follow" />
+    <style>
+      :root {
+        --fg: #111827;
+        --muted: #6b7280;
+        --bg: #ffffff;
+        --card: #ffffff;
+        --accent: #0ea5e9;
+        --accent2: #6366f1;
+        --ring: rgba(14, 165, 233, 0.25);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --fg: #e5e7eb;
+          --muted: #9ca3af;
+          --bg: #0b0f14;
+          --card: #0f1520;
+          --ring: rgba(99, 102, 241, 0.25);
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, Noto Sans, "Apple Color Emoji", "Segoe UI Emoji";
+        color: var(--fg);
+        background: var(--bg);
+        line-height: 1.6;
+      }
+      .hero {
+        padding: 56px 20px 24px;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        color: white;
+      }
+      .hero h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.02em; }
+      .hero p { margin: 0; opacity: 0.92; }
+      .container { max-width: 920px; margin: 0 auto; padding: 24px 20px 56px; }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      @media (min-width: 860px) {
+        .grid { grid-template-columns: 1fr 1fr; }
+      }
+      .card {
+        background: var(--card);
+        border-radius: 14px;
+        padding: 18px 16px;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+      }
+      h2 { margin: 0 0 8px; font-size: 18px; }
+      .muted { color: var(--muted); font-size: 14px; }
+      a { color: #2563eb; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(37, 99, 235, 0.25);
+        background: rgba(37, 99, 235, 0.06);
+      }
+      .pill strong { font-weight: 700; }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.14);
+        color: white;
+        text-decoration: none;
+      }
+      .btn:focus { outline: 3px solid var(--ring); outline-offset: 2px; }
+      .footer { margin-top: 18px; color: var(--muted); font-size: 13px; }
+      ul { padding-left: 18px; margin: 8px 0 0; }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="container">
+        <h1>Suporte</h1>
+        <p>Precisa de ajuda com o TruckFastapp? Fale com a gente pelos canais abaixo.</p>
+        <div class="actions">
+          <a class="btn" href="mailto:truckfastt@gmail.com">E-mail</a>
+          <a class="btn" href="https://wa.me/55" rel="noopener">WhatsApp (informe o número)</a>
+          <a class="btn" href="/privacy">Política de Privacidade</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="grid">
+        <section class="card">
+          <h2>Contato</h2>
+          <p class="pill"><strong>E-mail:</strong> <a href="mailto:truckfastt@gmail.com">truckfastt@gmail.com</a></p>
+          <p class="muted">Tempo de resposta típico: 1–2 dias úteis.</p>
+        </section>
+
+        <section class="card">
+          <h2>O que incluir na mensagem</h2>
+          <ul>
+            <li>Seu e-mail de login (se houver)</li>
+            <li>Modelo do aparelho e versão do iOS/Android</li>
+            <li>Descrição do problema e prints</li>
+            <li>Se envolve pagamento: nº do pedido e data</li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <h2>Reembolsos e cobranças</h2>
+          <p class="muted">Em casos de cobrança indevida ou dúvidas sobre pagamento, envie o comprovante e o nº do pedido para agilizar.</p>
+        </section>
+
+        <section class="card">
+          <h2>Privacidade</h2>
+          <p class="muted">Você pode consultar nossa <a href="/privacy">Política de Privacidade</a> ou solicitar exclusão de dados pelo e-mail de suporte.</p>
+        </section>
+      </div>
+
+      <div class="footer">© TruckFastapp. Todos os direitos reservados.</div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,59 @@
+name: truckfastapp
+description: "O TruckFastapp é o seu marketplace definitivo para peças de caminhão, oferecendo um catálogo de vendas e emocionantes leilões, tudo na palma da sua mão para conectar você diretamente aos seus clientes."
+publish_to: "none"
+version: 1.0.3+5
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  js: 0.7.2
+  path_provider: ^2.0.0
+  share_plus: ^12.0.0
+  flutter_app_badger: ^1.0.0
+  cloud_functions: ^5.6.2
+  url_launcher: ^6.3.0
+  shared_preferences: ^2.2.3
+  http: ^1.2.2
+  flutter_local_notifications: ^19.5.0
+  firebase_messaging: ^15.2.10
+  image: ^4.2.0
+  firebase_storage: ^12.3.4
+  image_picker_for_web: ^3.0.0
+  image_picker: ^1.1.2
+  firebase_auth: ^5.7.0
+  cloud_firestore: ^5.5.0
+  firebase_core: ^3.15.2
+  firebase_app_check: ^0.3.0
+  intl: any
+  web: any
+  flutter:
+    sdk: flutter
+  google_fonts: ^6.2.2
+  provider: ^6.1.2
+  go_router: ^16.2.0
+  flutter_localizations:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.13.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/images/icon.png
+  remove_alpha_ios: true
+  android_adaptive_icon_background: "#2B2F33"
+  web:
+    generate: true
+    image_path: assets/images/icon.png
+    background_color: "#2B2F33"
+    theme_color: "#2B2F33"
